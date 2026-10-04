@@ -5,6 +5,7 @@
 | Category | Documentation |
 | Tags | github, wiki, markdown |
 | Status | published |
+| Created by | AI Agent |
 | Date created | 2026-10-04 |
 | Last updated | 2026-10-04 |
 
@@ -20,7 +21,7 @@ Conventions for maintaining the [shared wiki](https://github.com/ninegene/.githu
 
 ## Page metadata
 
-Place a visible Markdown metadata table directly below the page title, with rows ordered as Category, Tags, Status, Date created, and Last updated:
+Place a visible Markdown metadata table directly below the page title, with rows ordered as Category, Tags, Status, Created by, Date created, and Last updated:
 
 ```markdown
 | Field | Value |
@@ -28,6 +29,7 @@ Place a visible Markdown metadata table directly below the page title, with rows
 | Category | Documentation |
 | Tags | github, wiki |
 | Status | draft |
+| Created by | AI Agent |
 | Date created | 2026-10-04 |
 | Last updated | 2026-10-04 |
 ```
@@ -35,6 +37,8 @@ Place a visible Markdown metadata table directly below the page title, with rows
 Use the current local date in `yyyy-MM-dd` format for a new page's creation and update dates. Preserve `Date created` on later edits and refresh `Last updated` whenever editing the page. For existing pages without metadata, recover the original creation date from Git history. Reassess the category and comma-separated tags against the page's content after every edit.
 
 GitHub Wiki renders bare YAML frontmatter as Markdown, causing metadata to appear as a large heading. Use the table above for wiki pages. When converting an older page, replace its YAML block with the table, preserve its creation date, category, and tags, and refresh its update date.
+
+Set `Created by` when creating a page to the AI company and exact model/version if both are reliably known, for example `Anthropic — Claude Sonnet` or `OpenAI — GPT-6 Sol`; otherwise use `AI Agent`. Preserve this original attribution on later edits. For older pages, use evidence of the original creator or fall back to `AI Agent`, rather than naming the current editor.
 
 Use lowercase status values: `draft`, `published`, or `archived`. New pages default to `draft` unless published status is requested. Preserve status on ordinary edits. Existing pages already listed in navigation can be marked `published` when adding this field. Status is editorial metadata; it does not publish or remove a page from GitHub.
 

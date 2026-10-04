@@ -5,6 +5,7 @@
 | Category | Overview |
 | Tags | wiki, navigation |
 | Status | published |
+| Created by | AI Agent |
 | Date created | 2026-10-04 |
 | Last updated | 2026-10-04 |
 
