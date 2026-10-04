@@ -1,11 +1,12 @@
----
-date_created: '2026-10-04'
-last_updated: '2026-10-04'
-category: Documentation
-tags: [github, wiki, markdown]
----
-
 # GitHub Wiki Guide
+
+| Field | Value |
+| --- | --- |
+| Category | Documentation |
+| Tags | github, wiki, markdown |
+| Status | published |
+| Date created | 2026-10-04 |
+| Last updated | 2026-10-04 |
 
 Conventions for maintaining the [shared wiki](https://github.com/ninegene/.github/wiki) attached to [ninegene/.github](https://github.com/ninegene/.github).
 
@@ -19,18 +20,23 @@ Conventions for maintaining the [shared wiki](https://github.com/ninegene/.githu
 
 ## Page metadata
 
-Start content pages with YAML frontmatter:
+Place a visible Markdown metadata table directly below the page title, with rows ordered as Category, Tags, Status, Date created, and Last updated:
 
-```yaml
----
-date_created: '2026-10-04'
-last_updated: '2026-10-04'
-category: Documentation
-tags: [github, wiki]
----
+```markdown
+| Field | Value |
+| --- | --- |
+| Category | Documentation |
+| Tags | github, wiki |
+| Status | draft |
+| Date created | 2026-10-04 |
+| Last updated | 2026-10-04 |
 ```
 
-Use the current local date in `yyyy-MM-dd` format for a new page's creation and update dates. Preserve `date_created` on later edits and refresh `last_updated` whenever editing the page. For existing pages without metadata, recover the original creation date from Git history. Reassess the category and tags against the page's content after every edit.
+Use the current local date in `yyyy-MM-dd` format for a new page's creation and update dates. Preserve `Date created` on later edits and refresh `Last updated` whenever editing the page. For existing pages without metadata, recover the original creation date from Git history. Reassess the category and comma-separated tags against the page's content after every edit.
+
+GitHub Wiki renders bare YAML frontmatter as Markdown, causing metadata to appear as a large heading. Use the table above for wiki pages. When converting an older page, replace its YAML block with the table, preserve its creation date, category, and tags, and refresh its update date.
+
+Use lowercase status values: `draft`, `published`, or `archived`. New pages default to `draft` unless published status is requested. Preserve status on ordinary edits. Existing pages already listed in navigation can be marked `published` when adding this field. Status is editorial metadata; it does not publish or remove a page from GitHub.
 
 These fields are a shared convention. Maintain category navigation explicitly; the metadata does not generate it.
 
@@ -42,7 +48,7 @@ Choose clear root-level filenames such as `GitHub-Wiki-Guide.md`. The filename d
 
 ## Category navigation
 
-[Home](https://github.com/ninegene/.github/wiki/Home) lists every content page under its category, with a short description. The custom sidebar uses the same category headings and compact page links. Keep both synchronized when creating a page or changing its title, summary, or category.
+[Home](https://github.com/ninegene/.github/wiki/Home) lists only content pages with `Status` set to `published` under its category, with a short description. The custom sidebar uses the same category headings and compact page links. Exclude `draft` and `archived` pages from Home and the custom sidebar, and remove empty categories. Keep both synchronized when creating a page or changing its title, summary, category, or status. This filtering does not change GitHub's built-in Pages list.
 
 GitHub uses `_Sidebar.md` for the sidebar and `_Footer.md` for an optional footer, as described in its [sidebar and footer guide](https://docs.github.com/en/communities/documenting-your-project-with-wikis/creating-a-footer-or-sidebar-for-your-wiki). These are layout fragments, so they do not need page metadata or their own table of contents and are excluded from Home's page directory.
 
@@ -50,7 +56,7 @@ GitHub uses `_Sidebar.md` for the sidebar and `_Footer.md` for an optional foote
 
 Use clickable links to GitHub repositories, source files, code lines, and commits wherever they help readers reach the referenced material. For source tied to a particular version, use a [permanent link with a commit SHA](https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files).
 
-Wiki reader URLs use `https://github.com/ninegene/.github/wiki/<page-slug>` without the Markdown extension. Ordinary names use hyphens for spaces and percent encoding for characters that require it. For existing unusual names, copy the actual link from GitHub's page list and confirm the intended page loads. The [punctuation example](https://github.com/ninegene/.github/wiki/My-Name-%E2%80%90-%7C.--%E2%80%90%E2%80%90..) demonstrates why the live link is preferable to guessing from a filename.
+Wiki reader URLs use `https://github.com/ninegene/.github/wiki/<page-slug>` without the Markdown extension. Ordinary names use hyphens for spaces and percent encoding for characters that require it. For existing unusual names, copy the actual link from GitHub's page list and confirm the intended page loads.
 
 ## Editing and publishing
 
