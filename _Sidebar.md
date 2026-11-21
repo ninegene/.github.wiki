@@ -6,4 +6,5 @@
 
 ### Documentation
 
+- [Context Compaction Guide](https://github.com/ninegene/.github/wiki/Context-Compaction-Guide)
 - [GitHub Wiki Guide](https://github.com/ninegene/.github/wiki/GitHub-Wiki-Guide)
