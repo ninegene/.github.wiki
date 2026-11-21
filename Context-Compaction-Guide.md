@@ -18,6 +18,7 @@ A guide for developers who use Claude Code or Codex for long sessions. It explai
 - [Why it matters](#why-it-matters)
 - [How Claude Code compacts](#how-claude-code-compacts)
 - [How Codex compacts](#how-codex-compacts)
+- [Context windows by model](#context-windows-by-model)
 - [Choosing a threshold](#choosing-a-threshold)
 - [Configure Claude Code](#configure-claude-code)
 - [Configure Codex](#configure-codex)
@@ -99,12 +100,30 @@ Codex (the OpenAI coding agent) has two separate triggers:
 
 Post-turn compaction was added in [openai/codex#46541](https://github.com/openai/codex/pull/46541) (merged 2026-09-19). Check your installed version with `codex --version`; 0.164.0 includes the setting.
 
+## Context windows by model
+
+Context window sizes and compaction points for commonly used models, checked on 2026-11-21:
+
+| Model | Tool | Context window | Maximum window | Default compaction | With this guide's settings |
+| --- | --- | --- | --- | --- | --- |
+| Claude Opus 5.5 | Claude Code | 1M | 1M | About 967K | 400K with `autoCompactWindow: 400000` |
+| Claude Sonnet 5.5 | Claude Code | 1M | 1M | About 967K | 400K with `autoCompactWindow: 400000` |
+| GPT-6.1 Terra | Codex | 500K | 872K | 450K (90%) | About 356K with `model_post_turn_compact_threshold_percent = 75` |
+| GPT-6.1 Sol | Codex | 500K | 872K | 450K (90%) | About 356K with `model_post_turn_compact_threshold_percent = 75` |
+
+Notes:
+
+- Both Claude models can also write up to 128K tokens in one response. Claude Code uses the full 1M window for them with no `[1m]` suffix.
+- In Codex, the context window is the size Codex uses by default. You can raise it up to the maximum with `model_context_window` (see [Configure Codex](#configure-codex)); Codex caps your value at the maximum.
+- Codex keeps 5% in reserve, so 475K of the 500K window is usable. Post-turn compaction at `70`, `75` and `80` runs at about 332K, 356K and 380K.
+- Codex reads model limits from OpenAI's model list, which changes over time. Your installed Codex keeps a copy in `~/.codex/models_cache.json`; look up a model's `context_window` and `max_context_window` there to check the current values.
+
 ## Choosing a threshold
 
 No study gives one correct percentage. Use these rules of thumb:
 
 1. **On 1M-context models, set a token count, not a percentage.** Somewhere around 300K–500K tokens keeps sessions well below the range where studies saw clear quality loss, without compacting so often that instructions wear away. `400000` is a reasonable default.
-2. **On smaller windows (about 200K–400K), don't compact too early.** The default (near the limit) or about 70–80% is fine. Going much lower means more compactions and more lost detail.
+2. **On smaller windows (up to about 500K, including Codex's GPT-6.1 default), don't compact too early.** The default (near the limit) or about 70–80% is fine. Going much lower means more compactions and more lost detail.
 3. **Prefer `/clear` to compaction between unrelated tasks.** A fresh context is better than a summary of work you no longer need.
 4. **Compact by hand at natural break points.** A focused `/compact` after finishing a step usually keeps more of what matters than an automatic compaction in the middle of a step.
 
@@ -170,6 +189,15 @@ Optional, for an absolute ceiling:
 # Compact automatically before this many tokens (capped at 90% of the window).
 model_auto_compact_token_limit = 200000
 ```
+
+Optional, to use more of a model's maximum window (Codex caps the value at the model's maximum):
+
+```toml
+# Raise the context window above the model's default size.
+model_context_window = 872000
+```
+
+A larger window also raises every percentage-based threshold: 75% of an 872K window is about 620K tokens, which brings back the long-context quality loss described in [Why it matters](#why-it-matters). If you raise the window, also set `model_auto_compact_token_limit` to the token count where you want compaction to run.
 
 Use `/compact` in the Codex terminal UI to compact by hand.
 
@@ -253,6 +281,7 @@ A `PreCompact` hook (matchers `manual` and `auto`) runs before compaction. Its s
 
 ## Sources
 
+- Claude models: [models overview with context windows](https://platform.claude.com/docs/en/about-claude/models/overview)
 - Claude Code: [environment variables](https://code.claude.com/docs/en/env-vars), [auto-compact window and default thresholds](https://code.claude.com/docs/en/model-config#set-the-auto-compact-window), [what survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction), [cloud session context management](https://code.claude.com/docs/en/claude-code-on-the-web#manage-context), [hooks reference](https://code.claude.com/docs/en/hooks)
-- Codex source, pinned to commit [`140815f`](https://github.com/openai/codex/commit/140815f19c05a24a70ebc273016bd54ff71ced7c): [compaction settings in `config_toml.rs`](https://github.com/openai/codex/blob/140815f19c05a24a70ebc273016bd54ff71ced7c/codex-rs/config/src/config_toml.rs#L191-L202), [post-turn threshold check](https://github.com/openai/codex/blob/140815f19c05a24a70ebc273016bd54ff71ced7c/codex-rs/core/src/session/context_window.rs#L114-L120), [90% default limit](https://github.com/openai/codex/blob/140815f19c05a24a70ebc273016bd54ff71ced7c/codex-rs/protocol/src/openai_models.rs#L574-L577), [95% usable window](https://github.com/openai/codex/blob/140815f19c05a24a70ebc273016bd54ff71ced7c/codex-rs/models-manager/src/model_info.rs#L132)
+- Codex source, pinned to commit [`140815f`](https://github.com/openai/codex/commit/140815f19c05a24a70ebc273016bd54ff71ced7c): [compaction settings in `config_toml.rs`](https://github.com/openai/codex/blob/140815f19c05a24a70ebc273016bd54ff71ced7c/codex-rs/config/src/config_toml.rs#L191-L202), [post-turn threshold check](https://github.com/openai/codex/blob/140815f19c05a24a70ebc273016bd54ff71ced7c/codex-rs/core/src/session/context_window.rs#L114-L120), [90% default limit](https://github.com/openai/codex/blob/140815f19c05a24a70ebc273016bd54ff71ced7c/codex-rs/protocol/src/openai_models.rs#L574-L577), [95% usable window](https://github.com/openai/codex/blob/140815f19c05a24a70ebc273016bd54ff71ced7c/codex-rs/models-manager/src/model_info.rs#L132), [default window and maximum](https://github.com/openai/codex/blob/140815f19c05a24a70ebc273016bd54ff71ced7c/codex-rs/protocol/src/openai_models.rs#L563-L572), [`model_context_window` capped at the maximum](https://github.com/openai/codex/blob/140815f19c05a24a70ebc273016bd54ff71ced7c/codex-rs/models-manager/src/model_info.rs#L19-L28)
 - Research: [Benchmarks Are Surprisingly Compaction-Friendly](https://arxiv.org/abs/2610.31778), [Governance Decay](https://arxiv.org/abs/2606.22528), [Classifier Context Rot](https://arxiv.org/abs/2605.12366), [Context Compaction Theory](https://arxiv.org/abs/2608.01326), [Self-Compacting Language Model Agents](https://arxiv.org/abs/2606.23525), [Chroma: Context Rot](https://research.trychroma.com/context-rot)
